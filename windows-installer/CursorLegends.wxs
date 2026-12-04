@@ -1,0 +1,62 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="CURSOR LEGENDS Desktop Suite"
+    Manufacturer="CURSOR LEGENDS"
+    Version="1.0.0.0"
+    UpgradeCode="8A64E31F-7B2C-4F1D-9B09-2C5F8B3E94A1"
+    Scope="perUser">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of CURSOR LEGENDS is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="CursorLegends">
+        <Directory Id="CURSORSFOLDER" Name="Cursors" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="CURSOR LEGENDS" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="InstallerBinary" Guid="4B5A9C12-1E34-4D6A-A8F0-771299B03C01">
+        <File Id="InstallerExe" Source="publish\CursorLegendsInstaller.exe" KeyPath="yes" />
+      </Component>
+
+      <Component Id="CompanionBinary" Guid="4B5A9C12-1E34-4D6A-A8F0-771299B03C02">
+        <File Id="CompanionExe" Source="..\windows-companion\publish\CursorLegendsCompanion.exe" KeyPath="yes" />
+      </Component>
+
+      <Component Id="LeatherWhipDefault" Directory="CURSORSFOLDER" Guid="4B5A9C12-1E34-4D6A-A8F0-771299B03C03">
+        <File Id="WhipCurFile" Source="..\public\cursors\long-leather-whip.cur" KeyPath="yes" />
+        <File Id="WhipAniFile" Source="..\public\cursors\long-leather-whip.ani" />
+      </Component>
+
+      <Component Id="StartMenuShortcuts" Directory="ApplicationProgramsFolder" Guid="4B5A9C12-1E34-4D6A-A8F0-771299B03C04">
+        <Shortcut
+          Id="ShortcutInstaller"
+          Name="CURSOR LEGENDS Installer"
+          Target="[INSTALLFOLDER]CursorLegendsInstaller.exe"
+          WorkingDirectory="INSTALLFOLDER" />
+        <Shortcut
+          Id="ShortcutCompanion"
+          Name="CURSOR LEGENDS Companion (Whip &amp; VFX)"
+          Target="[INSTALLFOLDER]CursorLegendsCompanion.exe"
+          WorkingDirectory="INSTALLFOLDER" />
+        <Shortcut
+          Id="ShortcutRestore"
+          Name="Restore Default Windows Cursors"
+          Target="[INSTALLFOLDER]CursorLegendsInstaller.exe"
+          Arguments="--restore"
+          WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="CleanStartMenu" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\CursorLegends\Shortcuts" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="MainFeature" Title="CURSOR LEGENDS Suite" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+  </Package>
+</Wix>

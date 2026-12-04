@@ -1,0 +1,6 @@
+{
+  "name": "CursorForge — Custom Windows Cursors",
+  "description": "متجر ومنصة احترافية لتصفح ومعاينة وتحميل مؤشرات الماوس المخصصة لنظام Windows بصيغ .cur و .ani الحقيقية، مع مؤشر السوط الجلدي الحصري.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
