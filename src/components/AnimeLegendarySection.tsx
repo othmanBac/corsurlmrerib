@@ -1,11 +1,12 @@
 import React from 'react';
-import { Archive, Download, Heart, Star } from 'lucide-react';
+import { Archive, Download, Heart, Monitor, Star } from 'lucide-react';
 import { ANIME_LEGENDARY_CHARACTERS, CursorDesign } from '../data/cursors';
 import {
   downloadCollectionZip,
   downloadFullCursorPackZip,
   getLiveCssCursorValue,
 } from '../utils/cursorBrowserPreview';
+import { startUseThisCursorFlow } from '../utils/windowsBridge';
 import { CursorCanvasPreview } from './CursorCanvasPreview';
 
 interface AnimeLegendarySectionProps {
@@ -50,8 +51,7 @@ export const AnimeLegendarySection: React.FC<AnimeLegendarySectionProps> = ({
           <button
             type="button"
             onClick={() => {
-              downloadCollectionZip('anime-legendary-12-pack', animeLegendaryPacks);
-              onDownloadNotify('تم تجميع وتحميل حزمة شخصيات الأنمي الـ 12 (.zip)');
+              void downloadCollectionZip('anime-legendary-12-pack', animeLegendaryPacks);
             }}
             className="inline-flex items-center justify-center gap-2 rounded-lg border border-purple-500/50 bg-purple-950/30 px-4 py-2.5 text-xs font-semibold text-purple-100 hover:bg-purple-900/40 transition-colors self-start md:self-auto whitespace-nowrap shrink-0"
           >
@@ -146,26 +146,38 @@ export const AnimeLegendarySection: React.FC<AnimeLegendarySectionProps> = ({
                     )}
                   </div>
 
-                  <div className="mt-4 flex items-center gap-2 pt-3 border-t border-zinc-800/80">
+                  <div className="mt-4 space-y-2 pt-3 border-t border-zinc-800/80">
                     <button
                       type="button"
                       onClick={() => {
-                        downloadFullCursorPackZip(pack);
-                        onDownloadNotify(`تم تحميل حزمة ${pack.animeLegendaryCharacter} (.zip)`);
+                        void startUseThisCursorFlow({ cursor: pack });
                       }}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-500 transition-colors whitespace-nowrap"
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500 transition-colors whitespace-nowrap"
                     >
-                      <Download className="h-3.5 w-3.5" />
-                      <span>حزمة .zip</span>
+                      <Monitor className="h-3.5 w-3.5" />
+                      <span dir="ltr">USE THIS CURSOR</span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => onSelectCursor(pack)}
-                      className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-purple-500 transition-colors whitespace-nowrap"
-                    >
-                      15 حالة
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void downloadFullCursorPackZip(pack);
+                        }}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-500 transition-colors whitespace-nowrap"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>حزمة .zip</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onSelectCursor(pack)}
+                        className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-purple-500 transition-colors whitespace-nowrap"
+                      >
+                        15 حالة
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>

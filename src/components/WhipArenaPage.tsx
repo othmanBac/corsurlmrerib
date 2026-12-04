@@ -12,6 +12,7 @@ import {
 import { ArenaTarget, WhipSimulation, WhipVfxTheme } from '../utils/whipPhysics';
 import { whipAudio, WhipSoundProfile } from '../utils/whipAudio';
 import { renderWhipScene } from '../utils/whipRenderer';
+import { downloadWhipCompanionHelperScript } from '../utils/cursorBrowserPreview';
 
 export interface WhipSettings {
   nodeCount: number;
@@ -33,6 +34,7 @@ interface WhipArenaPageProps {
   onDownloadWhipCur: () => void;
   onDownloadWhipAni: () => void;
   onDownloadWhipZip: () => void;
+  onDownloadWhipInstaller: () => void;
   onBack: () => void;
 }
 
@@ -141,30 +143,7 @@ function createInitialTargets(width: number, height: number): ArenaTarget[] {
   ];
 }
 
-function downloadWindowsCompanionHelper(): void {
-  const script = `# CURSOR LEGENDS — Safe Windows Desktop Whip Helper
-# This safe helper opens Windows Mouse Properties and configures your downloaded
-# Long Leather Whip (.cur / .ani) without modifying or hooking any external applications.
-
-Write-Host "CURSOR LEGENDS Desktop Helper — Long Leather Whip Setup" -ForegroundColor Red
-$cursorDir = "$env:LOCALAPPDATA\\CursorLegends\\Cursors"
-if (!(Test-Path $cursorDir)) { New-Item -ItemType Directory -Path $cursorDir | Out-Null }
-
-Write-Host "Place your downloaded long-leather-whip.cur and long-leather-whip.ani in:"
-Write-Host $cursorDir -ForegroundColor Yellow
-Write-Host "Opening Windows Mouse Pointers Settings..."
-Start-Process "control.exe" -ArgumentList "main.cpl,,1"
-`;
-  const blob = new Blob([script], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'CursorLegends-WhipHelper.ps1';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
+// Helper download is routed through verified downloadWhipCompanionHelperScript
 
 export const WhipArenaPage: React.FC<WhipArenaPageProps> = ({
   settings,
@@ -174,6 +153,7 @@ export const WhipArenaPage: React.FC<WhipArenaPageProps> = ({
   onDownloadWhipCur,
   onDownloadWhipAni,
   onDownloadWhipZip,
+  onDownloadWhipInstaller,
   onBack,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -688,7 +668,16 @@ export const WhipArenaPage: React.FC<WhipArenaPageProps> = ({
               </button>
               <button
                 type="button"
-                onClick={downloadWindowsCompanionHelper}
+                onClick={onDownloadWhipInstaller}
+                className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/50 bg-emerald-950/35 px-3.5 py-2 text-xs font-semibold text-emerald-100 hover:bg-emerald-900/45 transition-colors whitespace-nowrap"
+              >
+                <span>مثبت السوط + المرافق (.zip)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  void downloadWhipCompanionHelperScript();
+                }}
                 className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-300 hover:border-emerald-500 transition-colors whitespace-nowrap"
               >
                 <FileCode2 className="h-3.5 w-3.5 text-emerald-400" />

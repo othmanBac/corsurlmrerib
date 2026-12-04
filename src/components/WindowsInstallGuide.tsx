@@ -14,6 +14,7 @@ import {
   downloadWindowsCompanionSourceZip,
   downloadWindowsInstallerBundle,
 } from '../utils/cursorBrowserPreview';
+import { startUseThisCursorFlow } from '../utils/windowsBridge';
 
 interface WindowsInstallGuideProps {
   defaultInstallerCursor?: CursorDesign;
@@ -46,54 +47,54 @@ export const WindowsInstallGuide: React.FC<WindowsInstallGuideProps> = ({
   const win11Steps = [
     {
       num: '01',
-      title: 'حفظ ملف المؤشر في مجلد دائم',
+      title: 'تحميل مجاني 100% بلا تسجيل أو اشتراك',
       detail:
-        'عند استخدام حزمة المثبت، تُنسخ ملفات .cur و .ani تلقائياً إلى %LOCALAPPDATA%\\CursorLegends\\Cursors فتبقى فعالة حتى بعد إغلاق الموقع.',
+        'اضغط زر Download أو تحميل مثبت Windows لتنزيل الحزمة مباشرة. بعد التحميل يمكنك الضغط على «فتح الملف وخطوات التثبيت» لاستعراض محتويات الـ ZIP أو حفظها في مجلد تختاره.',
     },
     {
       num: '02',
-      title: 'فتح إعدادات الفأرة في Windows 11',
+      title: 'فك الضغط وتشغيل مثبت Windows بنقرة واحدة',
       detail:
-        'أو يدوياً: افتح Settings ← Bluetooth & devices ← Mouse ← Additional mouse settings من أسفل الصفحة.',
+        'افتح مجلد Downloads ← فك ضغط الملف ← شغّل 1-Install-Cursors.bat. ستظهر شاشة معاينة المؤشر وزر INSTALL CURSOR الواضح.',
     },
     {
       num: '03',
-      title: 'استبدال المؤشر وتطبيق التغييرات',
+      title: 'الموافقة الصريحة والتطبيق الدائم على النظام',
       detail:
-        'في تبويب Pointers اختر Normal Select ← اضغط Browse... وحدد ملف المؤشر المحمّل ← ثم Apply و OK.',
+        'بعد تأكيدك، ينسخ المثبت الحالات الـ 15 إلى %LOCALAPPDATA%\\CursorLegends\\Cursors ويطبقها عبر السجل لتعمل في Windows 11 حتى بعد إغلاق المتصفح أو إعادة التشغيل.',
     },
     {
       num: '04',
-      title: 'استعادة المؤشر أو إزالة التثبيت',
+      title: 'شاشة النجاح وخيارات التبديل والاستعادة',
       detail:
-        'يوفر المثبت المرفق ملف 2-Restore-Windows-Defaults.bat لاستعادة مؤشرات ويندوز الأصلية فوراً بنقرة واحدة.',
+        'عند ظهور "CURSOR SUCCESSFULLY INSTALLED!" يمكنك فتح إعدادات الماوس، تغيير المؤشر، إيقاف تأثير السوط، أو الضغط على RESTORE DEFAULT.',
     },
   ];
 
   const win10Steps = [
     {
       num: '01',
-      title: 'نسخ احتياطي تلقائي وموافقة صريحة',
+      title: 'حزمة مجانية مع معاينة وموافقة صريحة',
       detail:
-        'يطلب مثبت CURSOR LEGENDS موافقتك أولاً ويحتفظ بنسخة احتياطية من مؤشرات النظام قبل تعديل أي إعداد في السجل.',
+        'يطلب مثبت CURSOR LEGENDS موافقتك أولاً عند الضغط على INSTALL CURSOR ويحتفظ بنسخة احتياطية كاملة لمؤشرات النظام الأصلية.',
     },
     {
       num: '02',
-      title: 'الوصول إلى خصائص الماوس في Windows 10',
+      title: 'فتح الملف وتشغيله من مجلد التنزيلات',
       detail:
-        'أو يدوياً: افتح Control Panel ← Hardware and Sound ← تحت الأجهزة والطابعات انقر على Mouse.',
+        'افتح الملف المحمّل من مجلد Downloads وشغّل 1-Install-Cursors.bat، أو ثبّت يدوياً عبر Control Panel ← Mouse ← Pointers ← Browse.',
     },
     {
       num: '03',
-      title: 'تطبيق جميع الحالات الـ 15 (.cur و .ani)',
+      title: 'تثبيت تلقائي للحالات الـ 15 وتأثير السوط الاختياري',
       detail:
-        'يطبق المثبت أو ملف .inf مؤشرات Normal و Link و Text و Working و Busy (.ani) و Precision و Help و Move وكافة مؤشرات تغيير الحجم و Unavailable دفعة واحدة.',
+        'يُثبّت المثبت ملفات .cur و .ani للـ 15 حالة مع خيار تفعيل مرافق السوط التفاعلي لسطح المكتب على حزم السوط الجلدي الأسطوري.',
     },
     {
       num: '04',
-      title: 'إلغاء التثبيت النظيف في أي وقت',
+      title: 'استعادة المؤشر الأصلي أو إلغاء التثبيت نظيفاً',
       detail:
-        'شغّل 3-Uninstall-CursorLegends.bat لإزالة الملفات المحلية وإعادة إعدادات الماوس الافتراضية بالكامل.',
+        'من شاشة النجاح أو عبر 2-Restore-Windows-Defaults.bat و 3-Uninstall-CursorLegends.bat يمكنك العودة فوراً لمؤشرات Windows الافتراضية.',
     },
   ];
 
@@ -175,17 +176,30 @@ export const WindowsInstallGuide: React.FC<WindowsInstallGuideProps> = ({
               </div>
 
               {chosenCursor && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    downloadWindowsInstallerBundle(chosenCursor);
-                    onNotify?.(`بدأ تحميل مثبت Windows لحزمة "${chosenCursor.nameAr}".`);
-                  }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-500 transition-colors"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>تحميل مثبت Windows + الحزمة (.zip)</span>
-                </button>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void startUseThisCursorFlow({ cursor: chosenCursor });
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 transition-colors"
+                  >
+                    <Monitor className="h-3.5 w-3.5" />
+                    <span dir="ltr">USE THIS CURSOR</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void downloadWindowsInstallerBundle(chosenCursor);
+                      onNotify?.(`تم بدء تجهيز مثبت Windows لـ ${chosenCursor.nameAr}.`);
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-950/30 px-4 py-2 text-xs font-semibold text-emerald-100 hover:bg-emerald-900/45 transition-colors"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>تحميل مثبت Windows + الحزمة مجاناً (.zip)</span>
+                  </button>
+                </div>
               )}
             </div>
 
@@ -209,8 +223,7 @@ export const WindowsInstallGuide: React.FC<WindowsInstallGuideProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  downloadWindowsCompanionSourceZip();
-                  onNotify?.('تم تحميل ملفات ومصدر تطبيق المرافق CURSOR LEGENDS Companion (.zip).');
+                  void downloadWindowsCompanionSourceZip();
                 }}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-purple-500/50 bg-purple-950/35 px-4 py-2.5 text-xs font-semibold text-purple-100 hover:bg-purple-900/45 transition-colors"
               >

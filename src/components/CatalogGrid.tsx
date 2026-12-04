@@ -100,10 +100,7 @@ export const CatalogGrid: React.FC<CatalogGridProps> = ({
                     activeFranchise !== 'all'
                       ? activeFranchise.toLowerCase().replace(/\s+/g, '-')
                       : activeCategory;
-                  downloadCollectionZip(bundleName, filteredCursors);
-                  onBundleNotify(
-                    `تم تجميع وتحميل ${filteredCursors.length} حزمة في ملف .zip واحد`
-                  );
+                  void downloadCollectionZip(bundleName, filteredCursors);
                 }}
                 className="inline-flex items-center gap-2 rounded-lg border border-purple-500/40 bg-purple-950/25 px-3.5 py-2 text-xs font-semibold text-purple-100 hover:bg-purple-900/40 transition-colors whitespace-nowrap shrink-0"
               >

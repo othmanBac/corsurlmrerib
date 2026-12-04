@@ -12,6 +12,9 @@ import { AnimeLegendarySection } from './components/AnimeLegendarySection';
 import { CatalogGrid } from './components/CatalogGrid';
 import { CursorDetailView } from './components/CursorDetailView';
 import { DiscoveryShelves } from './components/DiscoveryShelves';
+import { DownloadedPackageModal } from './components/DownloadedPackageModal';
+import { DownloadStatusToast } from './components/DownloadStatusToast';
+import { UseCursorModal } from './components/UseCursorModal';
 import { HeroSection } from './components/HeroSection';
 import { LegendarySpotlightSection } from './components/LegendarySpotlightSection';
 import { Navbar } from './components/Navbar';
@@ -30,6 +33,7 @@ import { WindowsInstallGuide } from './components/WindowsInstallGuide';
 import { CursorImageFrame, encodeCurFile } from './utils/cursorBinary';
 import {
   downloadFullCursorPackZip,
+  downloadWindowsInstallerBundle,
   getLiveCssCursorValue,
   SchemeStateAssignment,
   triggerCursorDownload,
@@ -464,7 +468,7 @@ export default function App() {
     showToast(`تم تسجيل تقييمك (${stars} من 5 نجوم).`);
   };
 
-  const handleDownloadComplete = (cursor: CursorDesign, filenameLabel: string) => {
+  const handleDownloadComplete = (cursor: CursorDesign, _filenameLabel: string) => {
     setDownloadDeltas((prev) => {
       const next = { ...prev, [cursor.id]: (prev[cursor.id] ?? 0) + 1 };
       try {
@@ -474,7 +478,6 @@ export default function App() {
       }
       return next;
     });
-    showToast(`بدأ تحميل ${filenameLabel} لنظام Windows`);
   };
 
   const handleAddCursor = (newCursor: CursorDesign) => {
@@ -537,17 +540,21 @@ export default function App() {
                   : 'تم إيقاف طبقة السوط الفيزيائي.'
               );
             }}
-            onDownloadWhipCur={() => {
-              triggerCursorDownload(whipCursor, 'cur', 'normal');
-              handleDownloadComplete(whipCursor, 'long-leather-whip.cur');
+            onDownloadWhipCur={async () => {
+              const res = await triggerCursorDownload(whipCursor, 'cur', 'normal');
+              if (res.ok) handleDownloadComplete(whipCursor, res.filename);
             }}
-            onDownloadWhipAni={() => {
-              triggerCursorDownload(whipCursor, 'ani', 'normal');
-              handleDownloadComplete(whipCursor, 'long-leather-whip.ani');
+            onDownloadWhipAni={async () => {
+              const res = await triggerCursorDownload(whipCursor, 'ani', 'normal');
+              if (res.ok) handleDownloadComplete(whipCursor, res.filename);
             }}
-            onDownloadWhipZip={() => {
-              downloadFullCursorPackZip(whipCursor);
-              handleDownloadComplete(whipCursor, 'long-leather-whip-complete-pack.zip');
+            onDownloadWhipZip={async () => {
+              const res = await downloadFullCursorPackZip(whipCursor);
+              if (res.ok) handleDownloadComplete(whipCursor, res.filename);
+            }}
+            onDownloadWhipInstaller={async () => {
+              const res = await downloadWindowsInstallerBundle(whipCursor);
+              if (res.ok) handleDownloadComplete(whipCursor, res.filename);
             }}
             onBack={closeSubpage}
           />
@@ -706,9 +713,9 @@ export default function App() {
         onSelectPreset={handleSelectVfxPreset}
         onUpdateVfxConfig={handleUpdateVfxConfig}
         onResetAll={resetSiteCursorAndEffects}
-        onDownloadZip={(c) => {
-          downloadFullCursorPackZip(c);
-          handleDownloadComplete(c, `${c.slug}-complete-pack.zip`);
+        onDownloadZip={async (c) => {
+          const res = await downloadFullCursorPackZip(c);
+          if (res.ok) handleDownloadComplete(c, res.filename);
         }}
       />
 
@@ -725,11 +732,24 @@ export default function App() {
         onSubmitRequest={handleSubmitDesignRequest}
       />
 
+      <DownloadStatusToast />
+
+      <DownloadedPackageModal
+        onTryCursorInSite={(c) => activateSiteCursor(c, 'original')}
+        onChangeCursor={() => navigateSection('catalog')}
+      />
+
+      <UseCursorModal
+        onTryCursorInSite={(c) => activateSiteCursor(c, 'original')}
+        onChangeCursor={() => navigateSection('catalog')}
+        onNotify={showToast}
+      />
+
       {toastMsg && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-5 z-50 inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-[#111118] px-4 py-3 text-xs font-medium text-white shadow-2xl"
+          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-[#111118] px-4 py-3 text-xs font-medium text-white shadow-2xl"
         >
           <Check className="h-4 w-4 text-red-500 shrink-0" />
           <span>{toastMsg}</span>

@@ -1,12 +1,13 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Archive, ArrowUpLeft, Download, Heart, Star } from 'lucide-react';
+import { Archive, ArrowUpLeft, Download, Heart, Monitor, Star } from 'lucide-react';
 import { CursorDesign } from '../data/cursors';
 import {
   downloadFullCursorPackZip,
   getLiveCssCursorValue,
   triggerCursorDownload,
 } from '../utils/cursorBrowserPreview';
+import { startUseThisCursorFlow } from '../utils/windowsBridge';
 import { CursorCanvasPreview } from './CursorCanvasPreview';
 
 interface CursorCardProps {
@@ -34,19 +35,31 @@ export const CursorCard: React.FC<CursorCardProps> = ({
       : '.cur ثابت';
   const sizeLabel =
     primaryExt === 'ani'
-      ? `${cursor.fileSizeAniKb ?? 242} KB`
-      : `${cursor.fileSizeCurKb ?? 31} KB`;
+      ? `${cursor.fileSizeAniKb ?? 109} KB`
+      : `${cursor.fileSizeCurKb ?? 30} KB`;
 
-  const handleQuickDownload = (e: React.MouseEvent) => {
+  const handleQuickDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    triggerCursorDownload(cursor, primaryExt, 'normal');
-    onDownloadComplete(cursor, `${cursor.slug}.${primaryExt}`);
+    const res = await triggerCursorDownload(cursor, primaryExt, 'normal');
+    if (res.ok) {
+      onDownloadComplete(cursor, res.filename);
+    }
   };
 
-  const handleZipDownload = (e: React.MouseEvent) => {
+  const handleZipDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    downloadFullCursorPackZip(cursor);
-    onDownloadComplete(cursor, `${cursor.slug}-complete-pack.zip`);
+    const res = await downloadFullCursorPackZip(cursor);
+    if (res.ok) {
+      onDownloadComplete(cursor, res.filename);
+    }
+  };
+
+  const handleUseThisCursor = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    void startUseThisCursorFlow({
+      cursor,
+      onDownloadComplete,
+    });
   };
 
   return (
@@ -157,34 +170,45 @@ export const CursorCard: React.FC<CursorCardProps> = ({
           </p>
         </div>
 
-        <div className="mt-5 flex items-center gap-2 pt-4 border-t border-zinc-800/80">
+        <div className="mt-5 space-y-2 pt-4 border-t border-zinc-800/80">
           <button
             type="button"
-            onClick={handleQuickDownload}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-500 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+            onClick={handleUseThisCursor}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500 active:scale-[0.99] transition-all whitespace-nowrap shrink-0"
           >
-            <Download className="h-3.5 w-3.5" />
-            <span>تحميل {primaryExt === 'ani' ? '.ani' : '.cur'}</span>
+            <Monitor className="h-3.5 w-3.5" />
+            <span dir="ltr">USE THIS CURSOR</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleZipDownload}
-            title="تحميل الحزمة الكاملة (15 حالة + .inf)"
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-purple-500/40 bg-purple-950/25 px-3 py-2 text-xs font-medium text-purple-200 hover:bg-purple-900/40 transition-colors whitespace-nowrap shrink-0"
-          >
-            <Archive className="h-3.5 w-3.5 text-purple-400" />
-            <span>ZIP</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleQuickDownload}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-500 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>تحميل {primaryExt === 'ani' ? '.ani' : '.cur'}</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => onSelect(cursor)}
-            className="inline-flex items-center justify-center gap-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500 hover:text-white transition-colors whitespace-nowrap shrink-0"
-          >
-            <span>معاينة</span>
-            <ArrowUpLeft className="h-3.5 w-3.5" />
-          </button>
+            <button
+              type="button"
+              onClick={handleZipDownload}
+              title="تحميل الحزمة الكاملة (15 حالة + .inf)"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-purple-500/40 bg-purple-950/25 px-3 py-2 text-xs font-medium text-purple-200 hover:bg-purple-900/40 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Archive className="h-3.5 w-3.5 text-purple-400" />
+              <span>ZIP</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onSelect(cursor)}
+              className="inline-flex items-center justify-center gap-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500 hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>معاينة</span>
+              <ArrowUpLeft className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       </div>
     </motion.article>

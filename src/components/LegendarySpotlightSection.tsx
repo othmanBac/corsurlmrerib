@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Archive, Crosshair, Download, Play, Square, Star } from 'lucide-react';
+import { Archive, Crosshair, Download, Monitor, Play, Square, Star } from 'lucide-react';
 import { CursorDesign, CursorStateKind, STATE_LABELS } from '../data/cursors';
 import {
   downloadFullCursorPackZip,
   getLiveCssCursorValue,
   triggerCursorDownload,
 } from '../utils/cursorBrowserPreview';
+import { startUseThisCursorFlow } from '../utils/windowsBridge';
 import whipSpotlightImg from '../assets/images/whip_cursor_spotlight_1796404558973.jpg';
 import { CursorCanvasPreview } from './CursorCanvasPreview';
 
@@ -226,15 +227,25 @@ export const LegendarySpotlightSection: React.FC<LegendarySpotlightSectionProps>
               </p>
             </div>
 
-            {/* Download Buttons: .cur, .ani, and Full 15-State ZIP */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* Activation & Download Buttons */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <button
                 type="button"
                 onClick={() => {
-                  triggerCursorDownload(currentCursor, 'cur', activeState);
-                  onDownloadNotify(`تم تحميل ${currentCursor.slug}.cur`);
+                  void startUseThisCursorFlow({ cursor: currentCursor });
                 }}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-3 text-xs font-semibold text-white hover:bg-red-500 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-3 text-xs font-bold text-white hover:bg-emerald-500 transition-colors whitespace-nowrap"
+              >
+                <Monitor className="h-4 w-4" />
+                <span dir="ltr">USE THIS CURSOR</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  void triggerCursorDownload(currentCursor, 'cur', activeState);
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-3.5 py-3 text-xs font-semibold text-white hover:bg-red-500 transition-colors whitespace-nowrap"
               >
                 <Download className="h-4 w-4" />
                 <span>تحميل (.cur)</span>
@@ -243,14 +254,13 @@ export const LegendarySpotlightSection: React.FC<LegendarySpotlightSectionProps>
               <button
                 type="button"
                 onClick={() => {
-                  triggerCursorDownload(
+                  void triggerCursorDownload(
                     currentCursor,
                     'ani',
                     activeState === 'normal' ? 'normal' : 'loading'
                   );
-                  onDownloadNotify(`تم تحميل ${currentCursor.slug}.ani المتحرك`);
                 }}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3 text-xs font-semibold text-zinc-100 hover:border-sky-500 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-3 text-xs font-semibold text-zinc-100 hover:border-sky-500 transition-colors whitespace-nowrap"
               >
                 <Download className="h-4 w-4 text-sky-400" />
                 <span>متحرك (.ani)</span>
@@ -259,13 +269,12 @@ export const LegendarySpotlightSection: React.FC<LegendarySpotlightSectionProps>
               <button
                 type="button"
                 onClick={() => {
-                  downloadFullCursorPackZip(currentCursor);
-                  onDownloadNotify(`تم تحميل حزمة ${currentCursor.slug} الكاملة (.zip)`);
+                  void downloadFullCursorPackZip(currentCursor);
                 }}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-purple-500/50 bg-purple-950/30 px-4 py-3 text-xs font-semibold text-purple-100 hover:bg-purple-900/40 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-purple-500/50 bg-purple-950/30 px-3.5 py-3 text-xs font-semibold text-purple-100 hover:bg-purple-900/40 transition-colors whitespace-nowrap"
               >
                 <Archive className="h-4 w-4 text-purple-400" />
-                <span>الحزمة الكاملة (.zip)</span>
+                <span>الحزمة (.zip)</span>
               </button>
             </div>
           </div>

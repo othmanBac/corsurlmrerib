@@ -1,52 +1,36 @@
-# CURSOR LEGENDS — Windows EXE & MSI Installer Build Guide
+# CURSOR LEGENDS — Windows EXE, MSI & Desktop Bridge Guide
 
-This folder contains the complete source code to build a **genuine Windows `.exe` executable** AND a **genuine Windows `.msi` installer package** for Windows 10 & Windows 11.
+This folder contains the complete source code for the **CURSOR LEGENDS Windows Desktop Application** (`CursorLegendsInstaller.exe` + `CursorLegendsSetup.msi` + `CursorForge-Installer.ps1`), providing real Windows 10 & Windows 11 cursor installation, scheme registration, Registry/Win32 verification, `cursorlegends://` custom URI protocol activation, and a local loopback Website Bridge (`http://127.0.0.1:47821`).
 
-## Prerequisites (Windows 10 / 11 Build Machine)
+## How Website -> Windows Activation Works (GitHub Pages Safe)
 
-1. Install the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
-2. *(Optional, for `.msi` builds)* Install [WiX Toolset v4 or v5](https://wixtoolset.org/):
-   ```powershell
-   dotnet tool install --global wix
-   ```
+Static GitHub Pages sites run inside a browser sandbox and **cannot** modify Windows mouse settings directly. Instead, **USE THIS CURSOR** communicates securely with the separately installed Windows Desktop App:
+
+1. **Loopback Bridge (`127.0.0.1:47821`)**: When the Windows app is running (`--bridge` or `5-Start-Desktop-Bridge.bat`), clicking **USE THIS CURSOR** detects installed packs, transfers any missing `.cur`/`.ani` binaries, prompts the user with an explicit native Windows **Yes/No permission dialog**, copies all 15 files into `%LOCALAPPDATA%\CursorLegends\Cursors\<slug>`, registers the Windows cursor scheme in `HKCU\Control Panel\Cursors` & `Schemes`, calls `SystemParametersInfo(SPI_SETCURSORS)`, and **verifies** via Registry + disk header check + `GetCursor()` before reporting **`CURSOR ACTIVATED SUCCESSFULLY`**.
+2. **Custom URI Protocol (`cursorlegends://`)**: Automatically registered in `HKCU\Software\Classes\cursorlegends` during installation so the website can launch the installed Windows activator directly.
+3. **Zero-Compile PowerShell Bundle**: Every downloaded `-windows-installer.zip` includes `1-Install-Cursors.bat`, `2-Restore-Windows-Defaults.bat`, `3-Uninstall-CursorLegends.bat`, and `5-Start-Desktop-Bridge.bat`.
 
 ---
 
-## Step 1: Build Both Standalone `.exe` Apps
+## Automated GitHub Actions Build (`.exe` & `.msi`)
 
-From the repository root:
+See `/.github/workflows/build-windows-installer.yml` — runs on `windows-latest` with .NET 8 SDK + WiX Toolset v4 to produce:
+- `CursorLegendsInstaller.exe`
+- `CursorLegendsCompanion.exe`
+- `CursorLegendsSetup.msi`
+
+## Manual Local Build Commands (Windows 10 / 11)
 
 ```powershell
-# 1. Build the Windows Companion Overlay (CursorLegendsCompanion.exe)
+dotnet tool install --global wix
+
 dotnet publish .\windows-companion\CursorForgeCompanion.csproj `
   -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true `
   -o .\windows-companion\publish
 
-# 2. Build the Windows Installer & Manager UI (CursorLegendsInstaller.exe)
 dotnet publish .\windows-installer\CursorForgeInstaller.csproj `
   -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true `
   -o .\windows-installer\publish
-```
 
-## Step 2: Build the Genuine `.msi` Installer (`CursorLegendsSetup.msi`)
-
-```powershell
 wix build .\windows-installer\CursorLegends.wxs -o .\windows-installer\CursorLegendsSetup.msi
-```
-
-The resulting `CursorLegendsSetup.msi`:
-- Installs `CursorLegendsInstaller.exe`, `CursorLegendsCompanion.exe`, and the **Long Leather Whip (`.cur` & `.ani`)** into `%LOCALAPPDATA%\CursorLegends` (per-user, no UAC prompt needed).
-- Creates Start Menu shortcuts to launch the Installer, start the Companion Whip Overlay, or **Restore Default Windows Cursors** at any time.
-- Registers a standard Windows Add/Remove Programs uninstaller.
-
----
-
-## Quick Usage Without Compiling (PowerShell Bundle)
-
-Every downloaded **Windows Installer Bundle (`.zip`)** from the CURSOR LEGENDS website already contains `CursorForge-Installer.ps1`, `.bat` launchers, and all 5 `.cur`/`.ani` cursor binaries:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\CursorForge-Installer.ps1
-powershell -ExecutionPolicy Bypass -File .\CursorForge-Installer.ps1 -Restore
-powershell -ExecutionPolicy Bypass -File .\CursorForge-Installer.ps1 -Uninstall
 ```

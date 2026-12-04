@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowDownLeft, Archive, MousePointer2 } from 'lucide-react';
+import { ArrowDownLeft, Archive, Monitor, MousePointer2 } from 'lucide-react';
 import { CursorDesign } from '../data/cursors';
 import {
   downloadFullCursorPackZip,
   getLiveCssCursorValue,
 } from '../utils/cursorBrowserPreview';
+import { startUseThisCursorFlow } from '../utils/windowsBridge';
 import heroAtelierImg from '../assets/images/cursor_atelier_hero_1796404560499.jpg';
 import { CursorCanvasPreview } from './CursorCanvasPreview';
 
@@ -68,7 +69,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           >
             <div>
               <p className="text-xs font-medium tracking-wider text-zinc-400 mb-4">
-                أكبر مكتبة عالمية لمؤشرات Windows <span aria-hidden="true">·</span> 15 حالة لكل تصميم{' '}
+                مجاني 100% بلا اشتراكات أو تسجيل <span aria-hidden="true">·</span> 15 حالة لكل تصميم{' '}
                 <span aria-hidden="true">·</span> ملفات .cur و .ani و .zip
               </p>
 
@@ -109,7 +110,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => downloadFullCursorPackZip(stageCursor)}
+                  onClick={() => {
+                    void downloadFullCursorPackZip(stageCursor);
+                  }}
                   className="inline-flex items-center justify-center gap-2 rounded-md border border-purple-500/50 bg-[#12121A] px-5 py-3 text-sm font-medium text-zinc-100 hover:border-purple-400 hover:bg-purple-950/30 transition-colors duration-150 whitespace-nowrap shrink-0"
                 >
                   <Archive className="h-4 w-4 text-purple-400" />
@@ -210,21 +213,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </div>
 
                 {/* Bottom Action Strip */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800/90 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => onToggleSiteCursor(stageCursor)}
-                    className={`inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                      isActiveOnSite
-                        ? 'bg-red-600 text-white'
-                        : 'border border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:border-purple-500'
-                    }`}
-                  >
-                    <MousePointer2 className="h-3.5 w-3.5" />
-                    <span>
-                      {isActiveOnSite ? 'مفعّل على كامل الموقع' : 'تجربة على كامل الموقع'}
-                    </span>
-                  </button>
+                <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-zinc-800/90 pt-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void startUseThisCursorFlow({ cursor: stageCursor });
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-500 transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <Monitor className="h-3.5 w-3.5" />
+                      <span dir="ltr">USE THIS CURSOR</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onToggleSiteCursor(stageCursor)}
+                      className={`inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                        isActiveOnSite
+                          ? 'bg-red-600 text-white'
+                          : 'border border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:border-purple-500'
+                      }`}
+                    >
+                      <MousePointer2 className="h-3.5 w-3.5" />
+                      <span>
+                        {isActiveOnSite ? 'مفعّل على الموقع' : 'تجربة في الموقع'}
+                      </span>
+                    </button>
+                  </div>
 
                   <button
                     type="button"

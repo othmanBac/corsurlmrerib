@@ -1,0 +1,50 @@
+name: Build Windows EXE & MSI Installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+    paths:
+      - 'windows-installer/**'
+      - 'windows-companion/**'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install WiX Toolset v4
+        run: dotnet tool install --global wix
+
+      - name: Publish Windows Companion Overlay (.exe)
+        run: |
+          dotnet publish .\windows-companion\CursorForgeCompanion.csproj `
+            -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true `
+            -o .\windows-companion\publish
+
+      - name: Publish Windows Installer & Bridge (.exe)
+        run: |
+          dotnet publish .\windows-installer\CursorForgeInstaller.csproj `
+            -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true `
+            -o .\windows-installer\publish
+
+      - name: Build Windows Installer Package (.msi)
+        run: |
+          wix build .\windows-installer\CursorLegends.wxs -o .\windows-installer\CursorLegendsSetup.msi
+
+      - name: Upload Windows EXE & MSI Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cursor-legends-windows-installers
+          path: |
+            windows-installer/publish/CursorLegendsInstaller.exe
+            windows-companion/publish/CursorLegendsCompanion.exe
+            windows-installer/CursorLegendsSetup.msi

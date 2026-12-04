@@ -2,7 +2,7 @@
   <Package
     Name="CURSOR LEGENDS Desktop Suite"
     Manufacturer="CURSOR LEGENDS"
-    Version="1.0.0.0"
+    Version="1.5.0.0"
     UpgradeCode="8A64E31F-7B2C-4F1D-9B09-2C5F8B3E94A1"
     Scope="perUser">
 
@@ -11,7 +11,9 @@
 
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="INSTALLFOLDER" Name="CursorLegends">
-        <Directory Id="CURSORSFOLDER" Name="Cursors" />
+        <Directory Id="CURSORSFOLDER" Name="Cursors">
+          <Directory Id="WHIPPACKFOLDER" Name="long-leather-whip" />
+        </Directory>
       </Directory>
     </StandardDirectory>
 
@@ -22,13 +24,21 @@
     <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
       <Component Id="InstallerBinary" Guid="4B5A9C12-1E34-4D6A-A8F0-771299B03C01">
         <File Id="InstallerExe" Source="publish\CursorLegendsInstaller.exe" KeyPath="yes" />
+        <!-- Register cursorlegends:// custom protocol for secure GitHub Pages handoff -->
+        <RegistryKey Root="HKCU" Key="Software\Classes\cursorlegends">
+          <RegistryValue Type="string" Value="URL:CURSOR LEGENDS Activation Protocol" />
+          <RegistryValue Name="URL Protocol" Type="string" Value="" />
+          <RegistryKey Key="shell\open\command">
+            <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]CursorLegendsInstaller.exe&quot; &quot;%1&quot;" />
+          </RegistryKey>
+        </RegistryKey>
       </Component>
 
       <Component Id="CompanionBinary" Guid="4B5A9C12-1E34-4D6A-A8F0-771299B03C02">
         <File Id="CompanionExe" Source="..\windows-companion\publish\CursorLegendsCompanion.exe" KeyPath="yes" />
       </Component>
 
-      <Component Id="LeatherWhipDefault" Directory="CURSORSFOLDER" Guid="4B5A9C12-1E34-4D6A-A8F0-771299B03C03">
+      <Component Id="LeatherWhipDefault" Directory="WHIPPACKFOLDER" Guid="4B5A9C12-1E34-4D6A-A8F0-771299B03C03">
         <File Id="WhipCurFile" Source="..\public\cursors\long-leather-whip.cur" KeyPath="yes" />
         <File Id="WhipAniFile" Source="..\public\cursors\long-leather-whip.ani" />
       </Component>
@@ -36,8 +46,14 @@
       <Component Id="StartMenuShortcuts" Directory="ApplicationProgramsFolder" Guid="4B5A9C12-1E34-4D6A-A8F0-771299B03C04">
         <Shortcut
           Id="ShortcutInstaller"
-          Name="CURSOR LEGENDS Installer"
+          Name="CURSOR LEGENDS Activator"
           Target="[INSTALLFOLDER]CursorLegendsInstaller.exe"
+          WorkingDirectory="INSTALLFOLDER" />
+        <Shortcut
+          Id="ShortcutBridge"
+          Name="CURSOR LEGENDS Website Bridge (Tray)"
+          Target="[INSTALLFOLDER]CursorLegendsInstaller.exe"
+          Arguments="--bridge"
           WorkingDirectory="INSTALLFOLDER" />
         <Shortcut
           Id="ShortcutCompanion"

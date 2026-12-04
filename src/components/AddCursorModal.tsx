@@ -6,6 +6,7 @@ import {
   CursorDesign,
 } from '../data/cursors';
 import { CursorImageFrame, encodeCurFile } from '../utils/cursorBinary';
+import { validateCurBinary } from '../utils/cursorValidation';
 
 interface AddCursorModalProps {
   isOpen: boolean;
@@ -92,6 +93,10 @@ export const AddCursorModal: React.FC<AddCursorModalProps> = ({
       });
 
       const curBytes = encodeCurFile(frames);
+      const curCheck = validateCurBinary(curBytes);
+      if (!curCheck.valid) {
+        throw new Error(curCheck.reason || 'ملف .cur الناتج غير متوافق مع Windows.');
+      }
       const curBlob = new Blob([new Uint8Array(curBytes)], { type: 'application/octet-stream' });
       const curBlobUrl = URL.createObjectURL(curBlob);
 

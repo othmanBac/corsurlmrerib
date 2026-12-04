@@ -27,6 +27,7 @@ import {
   getStateHotspot,
   triggerCursorDownload,
 } from '../utils/cursorBrowserPreview';
+import { startUseThisCursorFlow } from '../utils/windowsBridge';
 import { CursorCanvasPreview } from './CursorCanvasPreview';
 
 interface CursorDetailViewProps {
@@ -416,15 +417,35 @@ export const CursorDetailView: React.FC<CursorDetailViewProps> = ({
               </div>
             </div>
 
-            {/* Primary Download Actions */}
+            {/* Primary Activation & Download Actions */}
             <div className="space-y-2.5">
               <button
                 type="button"
                 onClick={() => {
-                  downloadFullCursorPackZip(cursor, selectedStyle);
-                  onDownloadComplete(cursor, `${cursor.slug}-15states-pack.zip`);
+                  void startUseThisCursorFlow({
+                    cursor,
+                    styleId: selectedStyle,
+                    onDownloadComplete,
+                  });
                 }}
-                className="w-full inline-flex items-center justify-between rounded-lg bg-gradient-to-r from-red-600 to-purple-600 px-4 py-3.5 text-sm font-semibold text-white hover:brightness-110 active:scale-[0.99] transition-all"
+                className="w-full inline-flex items-center justify-between rounded-lg bg-emerald-600 px-4 py-3.5 text-sm font-bold text-white hover:bg-emerald-500 active:scale-[0.99] transition-all"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Monitor className="h-4 w-4" />
+                  <span dir="ltr">USE THIS CURSOR</span>
+                </span>
+                <span className="text-xs text-emerald-100 whitespace-nowrap">
+                  تفعيل فعلي على Windows
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await downloadFullCursorPackZip(cursor, selectedStyle);
+                  if (res.ok) onDownloadComplete(cursor, res.filename);
+                }}
+                className="w-full inline-flex items-center justify-between rounded-lg bg-gradient-to-r from-red-600 to-purple-600 px-4 py-3 text-sm font-semibold text-white hover:brightness-110 active:scale-[0.99] transition-all"
               >
                 <span className="inline-flex items-center gap-2">
                   <Archive className="h-4 w-4" />
@@ -438,9 +459,14 @@ export const CursorDetailView: React.FC<CursorDetailViewProps> = ({
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  onClick={() => {
-                    triggerCursorDownload(cursor, 'cur', selectedState, selectedStyle);
-                    onDownloadComplete(cursor, `${cursor.slug}-${selectedState}.cur`);
+                  onClick={async () => {
+                    const res = await triggerCursorDownload(
+                      cursor,
+                      'cur',
+                      selectedState,
+                      selectedStyle
+                    );
+                    if (res.ok) onDownloadComplete(cursor, res.filename);
                   }}
                   className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-xs font-semibold text-zinc-100 hover:border-red-500 transition-colors"
                 >
@@ -450,8 +476,8 @@ export const CursorDetailView: React.FC<CursorDetailViewProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => {
-                    triggerCursorDownload(
+                  onClick={async () => {
+                    const res = await triggerCursorDownload(
                       cursor,
                       'ani',
                       selectedState === 'normal' || selectedState === 'working'
@@ -459,7 +485,7 @@ export const CursorDetailView: React.FC<CursorDetailViewProps> = ({
                         : 'loading',
                       selectedStyle
                     );
-                    onDownloadComplete(cursor, `${cursor.slug}-${selectedState}.ani`);
+                    if (res.ok) onDownloadComplete(cursor, res.filename);
                   }}
                   className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-xs font-semibold text-zinc-100 hover:border-sky-500 transition-colors"
                 >
@@ -484,7 +510,10 @@ export const CursorDetailView: React.FC<CursorDetailViewProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => triggerCursorDownload(cursor, 'inf', 'normal', selectedStyle)}
+                  onClick={async () => {
+                    const res = await triggerCursorDownload(cursor, 'inf', 'normal', selectedStyle);
+                    if (res.ok) onDownloadComplete(cursor, res.filename);
+                  }}
                   className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900/70 px-3 py-2.5 text-xs font-medium text-zinc-200 hover:border-zinc-500 transition-colors"
                 >
                   <FileCode2 className="h-3.5 w-3.5 text-purple-400" />
@@ -494,9 +523,9 @@ export const CursorDetailView: React.FC<CursorDetailViewProps> = ({
 
               <button
                 type="button"
-                onClick={() => {
-                  downloadWindowsInstallerBundle(cursor, selectedStyle);
-                  onDownloadComplete(cursor, `${cursor.slug}-windows-installer.zip`);
+                onClick={async () => {
+                  const res = await downloadWindowsInstallerBundle(cursor, selectedStyle);
+                  if (res.ok) onDownloadComplete(cursor, res.filename);
                 }}
                 className="w-full inline-flex items-center justify-between rounded-lg border border-emerald-500/40 bg-emerald-950/25 px-3.5 py-2.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-900/40 transition-colors"
               >

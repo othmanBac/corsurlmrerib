@@ -24,6 +24,7 @@ import {
   SchemeStateAssignment,
   triggerCursorDownload,
 } from '../utils/cursorBrowserPreview';
+import { startUseThisCursorFlow } from '../utils/windowsBridge';
 import { CursorCanvasPreview } from './CursorCanvasPreview';
 
 interface AllStatesStudioSectionProps {
@@ -378,10 +379,7 @@ export const AllStatesStudioSection: React.FC<AllStatesStudioSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        triggerCursorDownload(assign.cursor, dlExt, st.id, assign.styleId);
-                        onDownloadNotify(
-                          `تم تحميل حالة "${st.labelAr}" (${assign.cursor.slug}-${st.id}.${dlExt})`
-                        );
+                        void triggerCursorDownload(assign.cursor, dlExt, st.id, assign.styleId);
                       }}
                       title={`تحميل ملف .${dlExt} لهذه الحالة`}
                       className="inline-flex items-center justify-center gap-1 rounded-md bg-zinc-800 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-red-600 transition-colors"
@@ -413,8 +411,24 @@ export const AllStatesStudioSection: React.FC<AllStatesStudioSectionProps> = ({
             <button
               type="button"
               onClick={() => {
-                downloadCustomSchemeZip(schemeSlug, selectedCollection.titleEn, assignments);
-                onDownloadNotify(`تم تحميل حزمة الـ 15 حالة الكاملة (${schemeSlug}-15states-pack.zip)`);
+                void startUseThisCursorFlow({
+                  cursor: assignments.normal.cursor,
+                  styleId: globalStyleId,
+                  customSchemeSlug: schemeSlug,
+                  customSchemeTitleEn: selectedCollection.titleEn,
+                  customAssignments: assignments,
+                });
+              }}
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Monitor className="h-3.5 w-3.5" />
+              <span dir="ltr">USE THIS CURSOR</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                void downloadCustomSchemeZip(schemeSlug, selectedCollection.titleEn, assignments);
               }}
               className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-red-500 transition-colors whitespace-nowrap shrink-0"
             >
@@ -425,13 +439,10 @@ export const AllStatesStudioSection: React.FC<AllStatesStudioSectionProps> = ({
             <button
               type="button"
               onClick={() => {
-                downloadCustomSchemeInstallerBundle(
+                void downloadCustomSchemeInstallerBundle(
                   schemeSlug,
                   selectedCollection.titleEn,
                   assignments
-                );
-                onDownloadNotify(
-                  `تم تحميل مثبت Windows 10/11 للتشكيلة الكاملة (${schemeSlug}-windows-installer.zip)`
                 );
               }}
               className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/45 bg-emerald-950/30 px-4 py-2.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-900/45 transition-colors whitespace-nowrap shrink-0"

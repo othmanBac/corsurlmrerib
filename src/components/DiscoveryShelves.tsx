@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Archive, Flame, Heart, Sparkles, Star } from 'lucide-react';
+import { Archive, Flame, Heart, Monitor, Sparkles, Star } from 'lucide-react';
 import { CursorDesign } from '../data/cursors';
 import {
   downloadCollectionZip,
   getLiveCssCursorValue,
 } from '../utils/cursorBrowserPreview';
+import { startUseThisCursorFlow } from '../utils/windowsBridge';
 import { CursorCanvasPreview } from './CursorCanvasPreview';
 
 interface DiscoveryShelvesProps {
@@ -83,8 +84,7 @@ export const DiscoveryShelves: React.FC<DiscoveryShelvesProps> = ({
             <button
               type="button"
               onClick={() => {
-                downloadCollectionZip('my-favorite-cursors', items);
-                onDownloadNotify(`تم تحميل ${items.length} من مؤشراتك المفضلة في ملف .zip`);
+                void downloadCollectionZip('my-favorite-cursors', items);
               }}
               className="inline-flex items-center gap-2 rounded-md border border-purple-500/50 bg-purple-950/30 px-4 py-2 text-xs font-semibold text-purple-100 hover:bg-purple-900/40 transition-colors self-start sm:self-auto whitespace-nowrap"
             >
@@ -125,17 +125,31 @@ export const DiscoveryShelves: React.FC<DiscoveryShelvesProps> = ({
                       {item.downloadsCount.toLocaleString('en-US')} تحميل
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onToggleFavorite(item.id);
-                    }}
-                    aria-label="تبديل المفضلة"
-                    className="p-1.5 text-zinc-400 hover:text-red-400 shrink-0"
-                  >
-                    <Heart className={`h-4 w-4 ${isFav ? 'fill-red-500 text-red-500' : ''}`} />
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void startUseThisCursorFlow({ cursor: item });
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-500 transition-colors whitespace-nowrap"
+                    >
+                      <Monitor className="h-3 w-3" />
+                      <span dir="ltr">USE THIS CURSOR</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleFavorite(item.id);
+                      }}
+                      aria-label="تبديل المفضلة"
+                      className="p-1.5 text-zinc-400 hover:text-red-400 shrink-0"
+                    >
+                      <Heart className={`h-4 w-4 ${isFav ? 'fill-red-500 text-red-500' : ''}`} />
+                    </button>
+                  </div>
                 </div>
               );
             })}
